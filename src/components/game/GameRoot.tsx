@@ -7,6 +7,7 @@ import { inputManager } from "@/game/engine/InputManager";
 import { audio } from "@/game/systems/AudioManager";
 import { useGameStore } from "@/store/gameStore";
 import { useUiStore } from "@/store/uiStore";
+import ControlsHint from "./ControlsHint";
 import GameCanvas from "./GameCanvas";
 import GameHUD from "./GameHUD";
 import Garage from "./Garage";
@@ -96,6 +97,7 @@ export default function GameRoot() {
       {screen === "playing" && (
         <>
           <GameHUD />
+          <ControlsHint />
           {touch && <MobileControls />}
           <PauseMenu />
         </>
