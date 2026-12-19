@@ -74,8 +74,15 @@ class AudioManager {
   private applyVolumes() {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
-    this.sfxBus.gain.setTargetAtTime(this.sfxOn ? this.sfxVol : 0, t, 0.05);
-    this.musicBus.gain.setTargetAtTime(this.musicOn ? this.musicVol * 0.55 : 0, t, 0.1);
+    this.sfxBus.gain.setTargetAtTime(this.sfxOn && !this.platformMuted ? this.sfxVol : 0, t, 0.05);
+    this.musicBus.gain.setTargetAtTime(this.musicOn && !this.platformMuted ? this.musicVol * 0.55 : 0, t, 0.1);
+  }
+
+  /** Host platform (CrazyGames) asked for silence; wins over the in-game toggles. */
+  private platformMuted = false;
+  setPlatformMuted(muted: boolean) {
+    this.platformMuted = muted;
+    this.applyVolumes();
   }
 
   setSfx(on: boolean, volume: number) {

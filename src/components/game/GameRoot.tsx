@@ -7,6 +7,7 @@ import { inputManager } from "@/game/engine/InputManager";
 import { audio } from "@/game/systems/AudioManager";
 import { useGameStore } from "@/store/gameStore";
 import { useUiStore } from "@/store/uiStore";
+import CrazyBridge from "./CrazyBridge";
 import ControlsHint from "./ControlsHint";
 import GameCanvas from "./GameCanvas";
 import GameHUD from "./GameHUD";
@@ -91,6 +92,7 @@ export default function GameRoot() {
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-sr-bg" style={{ touchAction: "none" }}>
+      <CrazyBridge />
       <GameCanvas />
       {screen === "menu" && <MainMenu />}
       {screen === "garage" && <Garage />}

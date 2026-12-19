@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import { DEFAULT_VEHICLE, VEHICLE_BY_ID } from "@/data/vehicles";
 import { DEFAULT_LOCATION } from "@/data/locations";
 import { LEGACY_STORAGE_KEY, STORAGE_KEY } from "@/game/engine/GameConfig";
+import { cloudRemove, cloudSet } from "@/lib/crazy";
 import type { GameMode, LocationId, Settings, TimeOfDay } from "@/game/engine/types";
 
 export type Screen = "menu" | "garage" | "playing" | "results";
@@ -161,7 +162,18 @@ export const useGameStore = create<GameState>()(
     {
       name: STORAGE_KEY,
       version: 1,
-      storage: createJSONStorage(() => localStorage),
+      // localStorage stays the synchronous source; every write is mirrored to the CrazyGames Data Module
+      storage: createJSONStorage(() => ({
+        getItem: (n: string) => localStorage.getItem(n),
+        setItem: (n: string, v: string) => {
+          localStorage.setItem(n, v);
+          cloudSet(n, v);
+        },
+        removeItem: (n: string) => {
+          localStorage.removeItem(n);
+          cloudRemove(n);
+        },
+      })),
       partialize: (s): Progress => ({
         coins: s.coins,
         unlocked: s.unlocked,
