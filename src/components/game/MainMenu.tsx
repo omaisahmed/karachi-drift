@@ -165,6 +165,9 @@ export default function MainMenu() {
           ))}
         </div>
       </div>
+      <div className="pointer-events-none absolute bottom-1 right-2 text-[10px] text-white/50">
+        Road shapes © OpenStreetMap contributors
+      </div>
     </div>
   );
 }

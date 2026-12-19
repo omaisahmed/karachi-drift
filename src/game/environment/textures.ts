@@ -126,10 +126,24 @@ export const SIGNS: SignDef[] = [
   { text: "FRESH & COOL", bg: "#0fa3a3", fg: "#ffffff", kind: "billboard" },
   { text: "DRIVE SAFE", bg: "#ff8a1f", fg: "#1a1a1a", kind: "billboard" },
   { text: "KARACHI DRIFT", bg: "#05080f", fg: "#22e5ff", kind: "billboard" },
+  { text: "BIRYANI  بریانی", bg: "#f2b705", fg: "#a1121a", kind: "shop" },
+  { text: "CHAI  چائے", bg: "#7a3b1d", fg: "#ffe08a", kind: "shop" },
+  { text: "HALEEM  حلیم", bg: "#2c6e49", fg: "#ffffff", kind: "shop" },
+  { text: "NIHARI  نہاری", bg: "#a4161a", fg: "#ffffff", kind: "shop" },
+  { text: "BUN KABAB  بن کباب", bg: "#ff7b00", fg: "#101010", kind: "shop" },
+  { text: "کراچی ڈرائی فروٹ", bg: "#5a189a", fg: "#ffffff", kind: "shop" },
+  { text: "JUICE  جوس", bg: "#fb8500", fg: "#ffffff", kind: "shop" },
+  { text: "MOBILE  موبائل", bg: "#023e8a", fg: "#ffd60a", kind: "shop" },
+  { text: "مزارِ قائد  →", bg: "#0b6e3a", fg: "#ffffff", kind: "direction" },
+  { text: "کلفٹن  ↗", bg: "#0b6e3a", fg: "#ffffff", kind: "direction" },
+  { text: "صدر  →", bg: "#0b6e3a", fg: "#ffffff", kind: "direction" },
+  { text: "شاہراہِ فیصل", bg: "#0b6e3a", fg: "#ffffff", kind: "direction" },
+  { text: "کراچی میں خوش آمدید", bg: "#1b3d8f", fg: "#ffd23a", kind: "billboard" },
+  { text: "احتیاط سے چلائیں", bg: "#ff8a1f", fg: "#1a1a1a", kind: "billboard" },
 ];
 
 export const SIGN_COLS = 4;
-export const SIGN_ROWS = 8;
+export const SIGN_ROWS = 12;
 export const SIGN_SHOP = SIGNS.map((s, i) => (s.kind === "shop" ? i : -1)).filter((i) => i >= 0);
 export const SIGN_DIRECTION = SIGNS.map((s, i) => (s.kind === "direction" ? i : -1)).filter((i) => i >= 0);
 export const SIGN_BILLBOARD = SIGNS.map((s, i) => (s.kind === "billboard" ? i : -1)).filter((i) => i >= 0);
@@ -165,10 +179,10 @@ function signAtlas(): THREE.CanvasTexture {
     g.lineWidth = 3;
     g.strokeRect(x + 4, y + 4, cw - 8, ch - 8);
     let size = 30;
-    g.font = `bold ${size}px "Arial Black", Impact, "Arial", sans-serif`;
+    g.font = `bold ${size}px "Arial Black", Impact, "Arial", "Segoe UI", "Noto Sans Arabic", sans-serif`;
     while (g.measureText(s.text).width > cw - 28 && size > 12) {
       size -= 1;
-      g.font = `bold ${size}px "Arial Black", Impact, "Arial", sans-serif`;
+      g.font = `bold ${size}px "Arial Black", Impact, "Arial", "Segoe UI", "Noto Sans Arabic", sans-serif`;
     }
     g.fillStyle = s.fg;
     g.fillText(s.text, x + cw / 2, y + ch / 2 + 2);

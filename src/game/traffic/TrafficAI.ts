@@ -1,6 +1,6 @@
 import { clamp, smoothstep } from "@/game/engine/rng";
 import { laneCenter } from "@/data/locations";
-import type { TrafficCar, TrafficManager } from "./TrafficManager";
+import { STOPPERS, type TrafficCar, type TrafficManager } from "./TrafficManager";
 
 export interface PlayerProbe {
   s: number;
@@ -78,7 +78,11 @@ export function updateTraffic(tm: TrafficManager, pl: PlayerProbe, dt: number, r
       if (!o.active || o === c) continue;
       const ds = o.s - c.s;
       if (ds <= 0) continue;
-      if (Math.abs(o.lat - latRef) > (c.wid + o.wid) / 2 + 0.35 && Math.abs(o.lat - c.lat) > (c.wid + o.wid) / 2 + 0.35) continue;
+      if (o.split !== 0 || c.split !== 0) {
+        // lane-splitting bikes weave through gaps: only a vehicle truly in their way counts
+        if (o.split !== 0 && c.split === 0) continue;
+        if (Math.abs(o.lat - c.lat) > (c.wid + o.wid) / 2 - 0.05) continue;
+      } else if (Math.abs(o.lat - latRef) > (c.wid + o.wid) / 2 + 0.35 && Math.abs(o.lat - c.lat) > (c.wid + o.wid) / 2 + 0.35) continue;
       const g = ds - (o.len + c.len) / 2;
       if (g < gap) {
         gap = g;
@@ -101,6 +105,20 @@ export function updateTraffic(tm: TrafficManager, pl: PlayerProbe, dt: number, r
       const lv = leader ? leader.v : Math.max(0, pl.v);
       desired = Math.min(desired, gap < 3 ? lv * 0.4 : lv * 0.95);
       if (gap < 1.5) desired = 0;
+    }
+    // buses, vans and rickshaws sometimes stop dead for passengers: only well ahead of the player, with brake lights on
+    if (c.stopT > 0) {
+      c.stopT -= dt;
+      desired = Math.min(desired, 1.5);
+    } else if (STOPPERS.has(c.type)) {
+      c.stopCd -= dt;
+      if (c.stopCd <= 0) {
+        const ahead = c.s - pl.s;
+        if (ahead > 90 && ahead < 220 && !c.changing) {
+          c.stopT = 1.2 + rand() * 1.3;
+          c.stopCd = 14 + rand() * 16;
+        } else c.stopCd = 1;
+      }
     }
     const dv = desired - c.v;
     const before = c.v;
@@ -155,6 +173,27 @@ export function updateTraffic(tm: TrafficManager, pl: PlayerProbe, dt: number, r
         c.lat = target;
       }
     }
+    // weaving inside the lane (and riding the line between lanes for some bikes)
+    if (c.changing) {
+      c.wob = 0;
+    } else {
+      c.wobPhase += dt * c.wobFreq * (1 + c.v * 0.03);
+      const goal = c.split + Math.sin(c.wobPhase) * c.wobAmp;
+      const next = c.wob + (goal - c.wob) * Math.min(1, dt * 4);
+      c.lat += next - c.wob;
+      c.wob = next;
+    }
+
+    // honking: nearby traffic honks now and then, more when you push in behind it
+    c.honkCd -= dt;
+    if (c.honkCd <= 0 && tm.onHonk) {
+      const dist = Math.abs(c.s - pl.s);
+      if (dist < 45 && Math.abs(c.lat - pl.lat) < 6) {
+        tm.onHonk(c.type, dist);
+        c.honkCd = (pressured ? 1.5 : 4) + rand() * 7;
+      } else c.honkCd = 0.8;
+    }
+
     // heading follows the lateral velocity
     const latV = (c.lat - prevLat) / Math.max(dt, 1e-4);
     const targetYaw = c.changing ? Math.atan2(latV, Math.max(c.v, 3)) : 0;

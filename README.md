@@ -39,3 +39,7 @@ npm run build && npm start
 ## Notes
 - Physics is a custom deterministic road-space model rather than a rigid-body engine, so Rapier is not a dependency.
 - Vehicles and city are generated procedurally; there are no GLB or audio asset files to license.
+
+## Map data
+
+The road shapes of every location (`src/data/realRoads.ts`: Shahrah-e-Faisal, Clifton, Saddar, Harbour, Mazar-e-Quaid, SITE, North Nazimabad, Gulshan-e-Iqbal, Korangi) are derived from OpenStreetMap data, © OpenStreetMap contributors, available under the ODbL (https://www.openstreetmap.org/copyright).

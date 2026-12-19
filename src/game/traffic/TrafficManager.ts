@@ -66,7 +66,21 @@ export interface TrafficCar {
   yaw: number;
   nearMissed: boolean;
   touched: boolean;
+  /** Karachi driving style: lateral wobble inside the lane, lane-splitting bikes, sudden stops, honking */
+  wob: number;
+  wobPhase: number;
+  wobAmp: number;
+  wobFreq: number;
+  /** constant sideways offset (lane-splitting bikes ride the line between two lanes) */
+  split: number;
+  stopT: number;
+  stopCd: number;
+  honkCd: number;
 }
+
+/** Vehicle types that sometimes stop suddenly to pick up or drop off passengers. */
+export const STOPPERS: ReadonlySet<TrafficType> = new Set<TrafficType>(["bus", "van", "rickshaw", "chingchi"]);
+const WOBBLE: Record<TrafficType, number> = { hatch: 0.12, sedan: 0.08, van: 0.14, rickshaw: 0.5, chingchi: 0.42, bus: 0.18, truck: 0.1, bike: 0.32 };
 
 export class TrafficManager {
   readonly cars: TrafficCar[] = [];
@@ -76,6 +90,8 @@ export class TrafficManager {
   private nextId = 1;
   /** number of cars wanted at once */
   target = 0;
+  /** called when a traffic vehicle honks near the player */
+  onHonk: ((type: TrafficType, dist: number) => void) | null = null;
 
   constructor(readonly loc: LocationDef, seed: number) {
     this.rng = new Rng(seed);
@@ -86,6 +102,7 @@ export class TrafficManager {
         id: 0, active: false, type: "hatch", s: 0, lat: 0, v: 0, targetV: 0, lane: 0, targetLane: 0,
         changing: false, changeFrom: 0, changeT: 0, changeCd: 0, blockedT: 0, len: 4, wid: 1.8, color: 0,
         brake: false, hit: 0, latV: 0, spin: 0, spinV: 0, yaw: 0, nearMissed: false, touched: false,
+        wob: 0, wobPhase: 0, wobAmp: 0, wobFreq: 1, split: 0, stopT: 0, stopCd: 0, honkCd: 0,
       });
     }
   }
@@ -161,6 +178,21 @@ export class TrafficManager {
     slot.yaw = 0;
     slot.nearMissed = false;
     slot.touched = false;
+    slot.wob = 0;
+    slot.wobPhase = this.rng.range(0, 6.28);
+    slot.wobAmp = WOBBLE[type] * this.rng.range(0.4, 1.4);
+    slot.wobFreq = this.rng.range(0.6, 1.5);
+    slot.split = 0;
+    if (type === "bike" && lanes >= 2 && this.rng.chance(0.5)) {
+      const w = this.loc.road.laneWidth;
+      // ride the line between this lane and a neighbour (never off the road)
+      const dir = lane === 0 ? 1 : lane === lanes - 1 ? -1 : this.rng.chance(0.5) ? 1 : -1;
+      slot.split = dir * w * 0.5;
+      slot.wobAmp = Math.min(slot.wobAmp, 0.12);
+    }
+    slot.stopT = 0;
+    slot.stopCd = STOPPERS.has(type) ? this.rng.range(6, 18) : 1e9;
+    slot.honkCd = this.rng.range(1, 6);
     return true;
   }
 

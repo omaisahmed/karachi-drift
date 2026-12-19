@@ -46,6 +46,20 @@ export function buildKarachiHarbour(ctx: BuildCtx) {
   if (r.chance(0.18)) chimney(ctx, ctx.s0 + r.range(8, 32), -(left + 60));
   skyline(ctx, { side: -1, fromLat: left + 55, bands: 2, heightRange: [14, 28], kinds: ["industrial", "industrial", "concrete"] });
 
+  // inland industrial estates (SITE, Korangi): factories on both sides, no quay
+  if (ctx.loc.id !== "harbour") {
+    fillRow(ctx, {
+      side: 1,
+      gap: [5, 10],
+      spacing: [2, 8],
+      kinds: [["warehouse", 1]],
+      billboardChance: 0.25,
+    });
+    if (r.chance(0.2)) chimney(ctx, ctx.s0 + r.range(8, 32), right + 60);
+    skyline(ctx, { side: 1, fromLat: right + 55, bands: 2, heightRange: [14, 30], kinds: ["industrial", "industrial", "concrete"] });
+    return;
+  }
+
   // quay side
   if (!ctx.forbidden) {
     containerStack(ctx, ctx.s0 + 20, right + 8, r.int(3, 5), 4);

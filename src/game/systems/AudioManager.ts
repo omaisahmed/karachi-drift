@@ -207,6 +207,18 @@ class AudioManager {
     }
   }
 
+  /** Short distant honk of other traffic: bikes and rickshaws beep high, buses and trucks blare low. */
+  honk(type: string, dist: number) {
+    if (!this.ctx || !this.sfxOn) return;
+    const base = type === "bus" || type === "truck" ? 220 : type === "rickshaw" || type === "chingchi" ? 620 : type === "bike" ? 760 : 420;
+    const vol = Math.max(0.015, 0.07 * (1 - Math.min(1, dist / 50)));
+    const beeps = type === "rickshaw" || type === "bike" ? 2 : 1;
+    for (let i = 0; i < beeps; i++) {
+      this.tone(base, 0.16, "square", vol, i * 0.22);
+      this.tone(base * 1.25, 0.16, "square", vol * 0.8, i * 0.22);
+    }
+  }
+
   // ---------------------------------------------------------------- engine
   startEngine() {
     if (!this.ctx || this.engineRunning) return;

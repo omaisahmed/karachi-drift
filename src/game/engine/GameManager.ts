@@ -118,6 +118,7 @@ export class GameRun {
     this.nextCheckpoint = this.mode.checkpointEvery;
 
     this.traffic = new TrafficManager(cfg.location, cfg.seed ^ 0x9e3779b9);
+    this.traffic.onHonk = (type, dist) => audio.honk(type, dist);
     this.coins = new CoinSystem(cfg.location, cfg.seed ^ 0x85ebca6b, 0, this.mode.coinDensity);
     if (this.routeLength > 0) this.coins.limit = this.routeLength - 20;
     this.particles = new ParticlePool(cfg.quality.particles);

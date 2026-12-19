@@ -41,7 +41,7 @@ export type TrafficType =
   | "truck"
   | "bike";
 
-export type LocationId = "faisal" | "mazar" | "clifton" | "saddar" | "harbour";
+export type LocationId = "faisal" | "mazar" | "clifton" | "saddar" | "harbour" | "gulshan" | "nazimabad" | "site" | "korangi";
 
 export interface RoadProfile {
   lanes: number;
@@ -50,6 +50,8 @@ export interface RoadProfile {
   /** gravel shoulder between asphalt and the barrier */
   shoulder: number;
   curve: { a1: number; l1: number; a2: number; l2: number; p1: number; p2: number };
+  /** optional real-world centreline (OpenStreetMap); overrides `curve` when present */
+  profile?: { step: number; x: number[] };
   asphalt: [number, number, number];
   marking: [number, number, number];
   edgeLine: [number, number, number];

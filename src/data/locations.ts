@@ -1,4 +1,15 @@
 import type { LocationDef, LocationId, SkyPreset } from "@/game/engine/types";
+import {
+  FAISAL_PROFILE,
+  CLIFTON_PROFILE,
+  SADDAR_PROFILE,
+  HARBOUR_PROFILE,
+  MAZAR_PROFILE,
+  SITE_PROFILE,
+  NAZIMABAD_PROFILE,
+  GULSHAN_PROFILE,
+  KORANGI_PROFILE,
+} from "./realRoads";
 
 const daySky = (over: Partial<SkyPreset> = {}): SkyPreset => ({
   top: "#3d8ee8",
@@ -30,7 +41,7 @@ const sunsetSky = (over: Partial<SkyPreset> = {}): SkyPreset => ({
   ...over,
 });
 
-export const LOCATIONS: LocationDef[] = [
+const BASE_LOCATIONS: LocationDef[] = [
   {
     id: "faisal",
     name: "Shahrah-e-Faisal",
@@ -44,6 +55,7 @@ export const LOCATIONS: LocationDef[] = [
       sidewalk: 5,
       shoulder: 1.4,
       curve: { a1: 26, l1: 620, a2: 9, l2: 230, p1: 0.4, p2: 1.7 },
+      profile: FAISAL_PROFILE,
       asphalt: [0.2, 0.21, 0.24],
       marking: [0.95, 0.95, 0.92],
       edgeLine: [1, 0.84, 0.2],
@@ -76,6 +88,7 @@ export const LOCATIONS: LocationDef[] = [
       sidewalk: 4,
       shoulder: 1.2,
       curve: { a1: 34, l1: 540, a2: 8, l2: 210, p1: 1.1, p2: 0.2 },
+      profile: MAZAR_PROFILE,
       asphalt: [0.22, 0.23, 0.26],
       marking: [0.96, 0.96, 0.94],
       edgeLine: [0.96, 0.96, 0.94],
@@ -108,6 +121,7 @@ export const LOCATIONS: LocationDef[] = [
       sidewalk: 4.5,
       shoulder: 1.3,
       curve: { a1: 42, l1: 480, a2: 12, l2: 190, p1: 2.3, p2: 0.9 },
+      profile: CLIFTON_PROFILE,
       asphalt: [0.23, 0.24, 0.27],
       marking: [0.97, 0.97, 0.95],
       edgeLine: [0.97, 0.97, 0.95],
@@ -143,6 +157,7 @@ export const LOCATIONS: LocationDef[] = [
       sidewalk: 3.2,
       shoulder: 0.8,
       curve: { a1: 30, l1: 380, a2: 10, l2: 150, p1: 0.2, p2: 2.6 },
+      profile: SADDAR_PROFILE,
       asphalt: [0.2, 0.2, 0.22],
       marking: [0.92, 0.92, 0.88],
       edgeLine: [0.92, 0.92, 0.88],
@@ -178,6 +193,7 @@ export const LOCATIONS: LocationDef[] = [
       sidewalk: 3,
       shoulder: 1.5,
       curve: { a1: 22, l1: 700, a2: 7, l2: 260, p1: 0.9, p2: 1.2 },
+      profile: HARBOUR_PROFILE,
       asphalt: [0.18, 0.19, 0.2],
       marking: [0.95, 0.95, 0.9],
       edgeLine: [1, 0.84, 0.2],
@@ -202,6 +218,74 @@ export const LOCATIONS: LocationDef[] = [
   },
 ];
 
+const baseOf = (id: LocationId): LocationDef => BASE_LOCATIONS.find((l) => l.id === id)!;
+
+const NEW_LOCATIONS: LocationDef[] = [
+  {
+    ...baseOf("faisal"),
+    id: "gulshan",
+    name: "Gulshan & University Road",
+    tagline: "Students, buses, flyovers",
+    description:
+      "The busy University Road corridor through Gulshan-e-Iqbal: packed buses, rickshaws, campuses and wide flyovers.",
+    accent: "#b46bff",
+    road: { ...baseOf("faisal").road, lanes: 5, profile: GULSHAN_PROFILE },
+    traffic: { hatch: 4, sedan: 3, van: 2, rickshaw: 2, chingchi: 1, bus: 3, truck: 0.8, bike: 3 },
+    trafficSpeed: 1.05,
+    routeLength: 3000,
+    routeTime: 78,
+    flyoverEvery: 8,
+  },
+  {
+    ...baseOf("saddar"),
+    id: "nazimabad",
+    name: "North Nazimabad",
+    tagline: "Neighbourhood rush hour",
+    description:
+      "Tight residential avenues, bakeries and tailors, chingchis and bikes weaving between school vans.",
+    accent: "#4fd1c5",
+    road: { ...baseOf("saddar").road, lanes: 4, laneWidth: 3.5, profile: NAZIMABAD_PROFILE },
+    traffic: { hatch: 4, sedan: 3, van: 2.5, rickshaw: 2, chingchi: 1.5, bus: 1, truck: 0.5, bike: 3.5 },
+    trafficSpeed: 1,
+    routeLength: 3000,
+    routeTime: 80,
+    intersectionEvery: 8,
+    flyoverEvery: 0,
+  },
+  {
+    ...baseOf("harbour"),
+    id: "site",
+    name: "SITE Industrial Area",
+    tagline: "Factories and freight",
+    description:
+      "Karachi's oldest industrial estate: factory walls, loaded trucks, dusty shoulders and long straights.",
+    accent: "#f5a524",
+    road: { ...baseOf("harbour").road, lanes: 4, profile: SITE_PROFILE },
+    traffic: { hatch: 1.5, sedan: 1.5, van: 2, rickshaw: 0.6, chingchi: 0.5, bus: 1, truck: 5.5, bike: 2 },
+    trafficSpeed: 0.95,
+    routeLength: 3000,
+    routeTime: 78,
+    intersectionEvery: 10,
+  },
+  {
+    ...baseOf("harbour"),
+    id: "korangi",
+    name: "Korangi & Landhi",
+    tagline: "Container-truck country",
+    description:
+      "Korangi Road and the Landhi industrial belt: heavy trucks, buses and long, open carriageways.",
+    accent: "#ff6b6b",
+    road: { ...baseOf("harbour").road, lanes: 4, profile: KORANGI_PROFILE },
+    traffic: { hatch: 2, sedan: 2, van: 2, rickshaw: 0.6, chingchi: 0.4, bus: 2, truck: 4.5, bike: 2 },
+    trafficSpeed: 1,
+    routeLength: 3000,
+    routeTime: 76,
+    intersectionEvery: 11,
+  },
+];
+
+export const LOCATIONS: LocationDef[] = [...BASE_LOCATIONS, ...NEW_LOCATIONS];
+
 export const LOCATION_BY_ID: Record<LocationId, LocationDef> = Object.fromEntries(
   LOCATIONS.map((l) => [l.id, l]),
 ) as Record<LocationId, LocationDef>;
@@ -223,15 +307,43 @@ export function laneCenter(loc: LocationDef, i: number): number {
   return -w + loc.road.laneWidth * (i + 0.5);
 }
 
+/** Cubic Hermite sample of a real-road profile: returns [x, dx/ds]. */
+function profileAt(pr: { step: number; x: number[] }, s: number): [number, number] {
+  const n = pr.x.length;
+  const f = Math.max(0, s) / pr.step;
+  let i = Math.floor(f);
+  if (i >= n - 2) {
+    // past the end: continue straight along the last heading
+    const slope = (pr.x[n - 1] - pr.x[n - 2]) / pr.step;
+    return [pr.x[n - 1] + slope * (s - (n - 1) * pr.step), slope];
+  }
+  if (i < 0) i = 0;
+  const t = f - i;
+  const at = (k: number) => pr.x[Math.min(n - 1, Math.max(0, k))];
+  const m0 = (at(i + 1) - at(i - 1)) / (2 * pr.step);
+  const m1 = (at(i + 2) - at(i)) / (2 * pr.step);
+  const p0 = at(i);
+  const p1 = at(i + 1);
+  const t2 = t * t;
+  const t3 = t2 * t;
+  const x = (2 * t3 - 3 * t2 + 1) * p0 + (t3 - 2 * t2 + t) * pr.step * m0 + (-2 * t3 + 3 * t2) * p1 + (t3 - t2) * pr.step * m1;
+  const dx = ((6 * t2 - 6 * t) * p0 + (3 * t2 - 4 * t + 1) * pr.step * m0 + (-6 * t2 + 6 * t) * p1 + (3 * t2 - 2 * t) * pr.step * m1) / pr.step;
+  return [x, dx];
+}
+
 /** Road centreline x offset at distance s. */
 export function roadCenterX(loc: LocationDef, s: number): number {
   const c = loc.road.curve;
+  const pr = loc.road.profile;
+  if (pr) return profileAt(pr, s)[0];
   return c.a1 * Math.sin(s / c.l1 + c.p1) + c.a2 * Math.sin(s / c.l2 + c.p2) - c.a1 * Math.sin(c.p1) - c.a2 * Math.sin(c.p2);
 }
 
 /** d(centerX)/ds */
 export function roadSlope(loc: LocationDef, s: number): number {
   const c = loc.road.curve;
+  const pr = loc.road.profile;
+  if (pr) return profileAt(pr, s)[1];
   return (c.a1 / c.l1) * Math.cos(s / c.l1 + c.p1) + (c.a2 / c.l2) * Math.cos(s / c.l2 + c.p2);
 }
 

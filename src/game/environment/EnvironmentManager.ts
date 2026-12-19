@@ -1,4 +1,5 @@
 import { Mesher } from "@/game/engine/Mesher";
+import { buildLandmark, landmarkFor } from "./Landmarks";
 import { CHUNK_LEN } from "@/game/engine/GameConfig";
 import { Rng, hash2 } from "@/game/engine/rng";
 import type { LocationDef, TimeOfDay } from "@/game/engine/types";
@@ -13,7 +14,7 @@ import { buildKarachiHarbour } from "@/game/locations/KarachiHarbour";
 
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
-const LOC_SEED: Record<string, number> = { faisal: 11, mazar: 23, clifton: 37, saddar: 51, harbour: 67 };
+const LOC_SEED: Record<string, number> = { faisal: 11, mazar: 23, clifton: 37, saddar: 51, harbour: 67, gulshan: 71, nazimabad: 83, site: 97, korangi: 101 };
 
 /** Shared scratch buffers – every chunk is built here and then copied into a compact geometry. */
 let scratch: ChunkMeshers | null = null;
@@ -75,11 +76,14 @@ export function buildChunk(loc: LocationDef, chunk: number, tod: TimeOfDay): Chu
     hasFlyover,
     forbidden: hasIntersection || hasFlyover ? [s0 + 10, s0 + 30] : null,
   };
+  const landmark = landmarkFor(loc.id, chunk, hasIntersection || hasFlyover);
+  if (landmark) ctx.forbidden = [s0 + 2, s0 + 38];
 
   buildRoad(ctx);
 
   switch (loc.id) {
     case "faisal":
+    case "gulshan":
       buildShahrahEFaisal(ctx);
       break;
     case "mazar":
@@ -89,13 +93,17 @@ export function buildChunk(loc: LocationDef, chunk: number, tod: TimeOfDay): Chu
       buildClifton(ctx);
       break;
     case "saddar":
+    case "nazimabad":
       buildSaddar(ctx);
       break;
     case "harbour":
+    case "site":
+    case "korangi":
       buildKarachiHarbour(ctx);
       break;
   }
 
+  if (landmark) buildLandmark(ctx, landmark);
   if (hasIntersection) trafficLights(ctx, s0 + 11);
   if (hasFlyover) flyoverStructure(ctx);
   else if (!hasIntersection && chunk > 2 && mod(chunk, 5) === 2 && loc.id !== "saddar") directionGantry(ctx, s0 + 6);
